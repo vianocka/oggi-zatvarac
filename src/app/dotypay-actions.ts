@@ -29,7 +29,12 @@ async function fetchBatchTotalsByTid(dateStr: string): Promise<TidAmount[]> {
   );
 
   if (!res.ok) {
-    throw new Error(`Dotypay API vrátilo chybu (${res.status}).`);
+    // Surface Dotypay's own explanation (if any) - a bare status code
+    // doesn't say whether it's the key, its permissions or the caller's IP.
+    const body = (await res.text().catch(() => "")).trim().slice(0, 200);
+    throw new Error(
+      `Dotypay API vrátilo chybu (${res.status})${body ? `: ${body}` : "."}`
+    );
   }
 
   const text = await res.text();
